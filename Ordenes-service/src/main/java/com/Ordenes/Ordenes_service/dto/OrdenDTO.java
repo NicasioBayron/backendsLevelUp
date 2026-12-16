@@ -5,6 +5,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Min;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -44,6 +45,10 @@ public class OrdenDTO {
 
         private String sucursalRetiro;
         private String direccionEntrega;
+        private String calleEntrega;
+
+        @Min(value = 1, message = "El número de calle debe ser mayor que 0")
+        private Integer numeroCalle;
 
         @DecimalMin(value = "0.0")
         private BigDecimal costoEnvio;

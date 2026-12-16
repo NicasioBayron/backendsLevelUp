@@ -147,6 +147,12 @@ public class TorneoService {
     public void retirarJugador(Long torneoId, Long usuarioId) {
         Torneo torneo = torneoRepository.findById(torneoId)
                 .orElseThrow(() -> new IllegalArgumentException("Torneo no encontrado"));
+        boolean hayPartidaFinalizada = partidaTorneoRepository.findByTorneoIdOrderByOrdenAsc(torneoId).stream()
+                .anyMatch(partida -> "FINALIZADA".equalsIgnoreCase(partida.getEstado())
+                        && partida.getGanador() != null && !partida.getGanador().isBlank());
+        if (hayPartidaFinalizada) {
+            throw new IllegalArgumentException("No es posible retirarse: el torneo ya tiene enfrentamientos finalizados.");
+        }
         int eliminadas = inscripcionTorneoRepository.deleteByTorneoIdAndUsuarioId(torneoId, usuarioId);
         if (eliminadas == 0) throw new IllegalArgumentException("El usuario no está inscrito en este torneo.");
         if ("ELIMINACION".equalsIgnoreCase(torneo.getModalidad())) actualizarFixtureConParticipantes(torneo);
@@ -186,7 +192,34 @@ public class TorneoService {
         if (req.getGanador() != null) partida.setGanador(req.getGanador());
         if (req.getEstado() != null) partida.setEstado(req.getEstado());
 
-        return partidaTorneoRepository.save(partida);
+        PartidaTorneo saved = partidaTorneoRepository.save(partida);
+        if (req.getGanador() != null && !req.getGanador().isBlank()) {
+            avanzarGanador(saved);
+        }
+        return saved;
+    }
+
+    private void avanzarGanador(PartidaTorneo partida) {
+        List<PartidaTorneo> partidas = partidaTorneoRepository.findByTorneoIdOrderByOrdenAsc(partida.getTorneo().getId());
+        List<PartidaTorneo> rondaActual = partidas.stream().filter(p -> p.getRonda().equals(partida.getRonda())).toList();
+        int posicion = rondaActual.indexOf(partida);
+        if (posicion < 0) posicion = (int) partidas.stream().filter(p -> p.getRonda().equals(partida.getRonda()) && p.getOrden() < partida.getOrden()).count();
+        String siguienteRonda = siguienteRonda(partida.getRonda());
+        if (siguienteRonda == null) return;
+        List<PartidaTorneo> siguientes = partidas.stream().filter(p -> siguienteRonda.equals(p.getRonda())).toList();
+        int siguienteIndex = posicion / 2;
+        if (siguienteIndex >= siguientes.size()) return;
+        PartidaTorneo siguiente = siguientes.get(siguienteIndex);
+        if (posicion % 2 == 0) siguiente.setJugadorUno(partida.getGanador());
+        else siguiente.setJugadorDos(partida.getGanador());
+        partidaTorneoRepository.save(siguiente);
+    }
+
+    private String siguienteRonda(String ronda) {
+        if ("Octavos de final".equals(ronda)) return "Cuartos de final";
+        if ("Cuartos de final".equals(ronda)) return "Semifinales";
+        if ("Semifinales".equals(ronda)) return "Final";
+        return null;
     }
 }
 

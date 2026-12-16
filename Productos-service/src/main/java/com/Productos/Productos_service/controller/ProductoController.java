@@ -45,7 +45,7 @@ public class ProductoController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> actualizar(@PathVariable Long id, @RequestBody ProductoDTO.ProductoRequest request) {
+    public ResponseEntity<?> actualizar(@PathVariable Long id, @Valid @RequestBody ProductoDTO.ProductoRequest request) {
         try {
             Producto actualizado = productoService.actualizarProducto(id, request);
             return ResponseEntity.ok(actualizado);
@@ -54,7 +54,7 @@ public class ProductoController {
         }
     }
 
-    @PatchMapping("/{id}/descontar-stock")
+    @RequestMapping(value = "/{id}/descontar-stock", method = {RequestMethod.PATCH, RequestMethod.POST})
     public ResponseEntity<?> descontarStock(@PathVariable Long id,
             @Valid @RequestBody ProductoDTO.StockUpdateRequest request) {
         try {

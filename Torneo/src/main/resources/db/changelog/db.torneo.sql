@@ -47,7 +47,6 @@ INSERT INTO torneos (id, titulo, juego, descripcion, modalidad, premio, imagen, 
 (1, 'Level Up Valorant Cup', 'Valorant', 'Participa en nuestro campeonato, demuestra tus habilidades y compite con otros jugadores de la comunidad Level Up Coffee.', 'ELIMINACION', 'Premio sorpresa', 'valorant.png', '2026-12-15', 16, 'Inscripciones abiertas'),
 (2, 'Mario Kart Championship', 'Mario Kart', 'Compite en emocionantes carreras, demuestra tu habilidad al volante y conviértete en el campeón de Level Up Coffee.', 'LIGUILLA', 'Premio sorpresa', 'mariokart.png', '2026-12-20', 12, 'Inscripciones abiertas');
 
-
 --changeset Bayron:5
 UPDATE torneos SET estado = 'Cupos llenos' WHERE id = 1;
 
@@ -75,3 +74,6 @@ INSERT IGNORE INTO inscripciones_torneo (torneo_id, usuario_id, nombre_jugador, 
 (2, 2, 'Admin Demo', 'admin@levelup.test', CURRENT_TIMESTAMP, 'CONFIRMADA'),
 (2, 3, 'Ana Lopez', 'ana.lopez@levelup.test', CURRENT_TIMESTAMP, 'CONFIRMADA'),
 (2, 4, 'Benito Perez', 'benito.perez@levelup.test', CURRENT_TIMESTAMP, 'CONFIRMADA');
+
+--changeset Bayron:7
+ALTER TABLE torneos MODIFY imagen LONGTEXT NOT NULL;

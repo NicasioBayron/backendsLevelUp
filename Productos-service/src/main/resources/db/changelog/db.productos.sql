@@ -42,3 +42,6 @@ INSERT INTO productos (nombre, categoria_id, precio, imagen, descripcion, stock,
     ('Cold Brew Jungla', 6, 8990, '/img/coldbrewjungla.png', 'Extracción en frío con toque herbal para no perder la concentración.', 20, 0, 'cafe', 1),
     ('Muffin de Maná', 7, 3490, '/img/muffindemana.png', 'Bizcocho con arándanos y chispas de chocolate. Restaura +50 de MP.', 20, 15, 'cafe', 1),
     ('Sandwich GG WP', 7, 5990, '/img/sandwich.png', 'Pan ciabatta con jamón, queso fundido y aderezo especial del chef.', 20, 0, 'cafe', 1);
+
+--changeset Bayron:3
+ALTER TABLE productos MODIFY imagen LONGTEXT NOT NULL;

@@ -28,3 +28,7 @@ CREATE TABLE detalle_orden (
     subtotal DECIMAL(10, 2) NOT NULL CHECK (subtotal >= 0),
     CONSTRAINT fk_detalle_orden_orden FOREIGN KEY (orden_id) REFERENCES ordenes(id)
 );
+
+--changeset Bayron:ordenes-3
+ALTER TABLE ordenes ADD COLUMN calle_entrega VARCHAR(150);
+ALTER TABLE ordenes ADD COLUMN numero_calle INT;

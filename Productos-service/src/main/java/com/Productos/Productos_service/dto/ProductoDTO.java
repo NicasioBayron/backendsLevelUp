@@ -4,6 +4,7 @@ import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Max;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -19,13 +20,15 @@ public class ProductoDTO {
         private Long categoriaId;
 
         @NotNull(message = "El precio es requerido")
-        @DecimalMin(value = "0.0", message = "El precio debe ser mayor o igual a 0")
+        @DecimalMin(value = "1000.0", inclusive = false, message = "El precio debe ser mayor que 1000 pesos")
         private BigDecimal precio;
 
         private String imagen;
         private String descripcion;
 
-        @Min(value = 0, message = "El stock debe ser mayor o igual a 0")
+        @NotNull(message = "El stock es requerido")
+        @Min(value = 1, message = "El stock debe ser al menos 1")
+        @Max(value = 100, message = "El stock no puede superar 100")
         private Integer stock;
 
         private BigDecimal descuento;
@@ -36,6 +39,7 @@ public class ProductoDTO {
     @Data
     public static class StockUpdateRequest {
         @NotNull(message = "La cantidad a descontar es requerida")
+        @Min(value = 1, message = "La cantidad a descontar debe ser al menos 1")
         private Integer cantidad;
     }
 

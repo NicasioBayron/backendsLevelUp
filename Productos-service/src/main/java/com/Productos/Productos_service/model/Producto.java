@@ -27,7 +27,8 @@ public class Producto {
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal precio;
 
-    @Column(nullable = false, length = 250)
+    @Lob
+    @Column(nullable = false, columnDefinition = "LONGTEXT")
     private String imagen;
 
     @Column(nullable = false, length = 500)

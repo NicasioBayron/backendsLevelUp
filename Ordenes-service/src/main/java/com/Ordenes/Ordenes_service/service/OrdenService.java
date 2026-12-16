@@ -61,6 +61,8 @@ public class OrdenService {
                 .nombreCliente(request.getNombreCliente())
                 .correoCliente(request.getCorreoCliente())
                 .direccionEntrega(request.getDireccionEntrega())
+                .calleEntrega(request.getCalleEntrega())
+                .numeroCalle(request.getNumeroCalle())
                 .costoEnvio(request.getCostoEnvio() != null ? request.getCostoEnvio() : BigDecimal.ZERO)
                 .build();
 
@@ -85,13 +87,13 @@ public class OrdenService {
 
             // Intentar descontar stock en Productos-service si está disponible
             try {
-                restTemplate.patchForObject(
+                restTemplate.postForObject(
                         productosServiceUrl + "/" + item.getProductoId() + "/descontar-stock",
                         Map.of("cantidad", item.getCantidad()),
                         Void.class
                 );
-            } catch (Exception ignored) {
-                // Si el microservicio de productos no está accesible de inmediato, se registra la orden igualmente
+            } catch (Exception stockError) {
+                throw new IllegalArgumentException("No se pudo actualizar el stock de " + item.getNombreProducto() + ". La orden no fue creada.", stockError);
             }
         }
 

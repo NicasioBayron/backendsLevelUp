@@ -4,6 +4,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Max;
 import lombok.Data;
 
 import java.time.LocalDate;
@@ -31,6 +32,7 @@ public class TorneoDTO {
 
         @NotNull(message = "El máximo de participantes es obligatorio")
         @Min(value = 2, message = "Debe permitir al menos 2 participantes")
+        @Max(value = 32, message = "No puede permitir más de 32 participantes")
         private Integer maxParticipants;
     }
 

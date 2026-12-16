@@ -51,6 +51,12 @@ public class Orden {
     @Column(name = "direccion_entrega", length = 250)
     private String direccionEntrega;
 
+    @Column(name = "calle_entrega", length = 150)
+    private String calleEntrega;
+
+    @Column(name = "numero_calle")
+    private Integer numeroCalle;
+
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal subtotal;
 

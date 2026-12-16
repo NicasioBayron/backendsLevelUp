@@ -3,7 +3,6 @@ services:
     image: mysql:8.4
     container_name: mysql
     command: >
-      --default-authentication-plugin=mysql_native_password
       --performance-schema=OFF
       --innodb-buffer-pool-size=64M
       --innodb-log-buffer-size=8M
@@ -31,7 +30,7 @@ services:
     ports:
       - "8081:8081"
     environment:
-      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx160m"
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx160m -Dspring.datasource.hikari.maximum-pool-size=4 -Dspring.datasource.hikari.minimum-idle=1"
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/usuarios_db?createDatabaseIfNotExist=true&serverTimezone=UTC
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
@@ -50,7 +49,7 @@ services:
     ports:
       - "8082:8082"
     environment:
-      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx160m"
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx160m -Dspring.datasource.hikari.maximum-pool-size=4 -Dspring.datasource.hikari.minimum-idle=1"
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/productos_db?createDatabaseIfNotExist=true&serverTimezone=UTC
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
@@ -69,7 +68,7 @@ services:
     ports:
       - "8083:8083"
     environment:
-      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx160m"
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx160m -Dspring.datasource.hikari.maximum-pool-size=4 -Dspring.datasource.hikari.minimum-idle=1"
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/ordenes_db?createDatabaseIfNotExist=true&serverTimezone=UTC
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
@@ -91,7 +90,7 @@ services:
     ports:
       - "8084:8084"
     environment:
-      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx160m"
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx160m -Dspring.datasource.hikari.maximum-pool-size=4 -Dspring.datasource.hikari.minimum-idle=1"
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/comunidad_db?createDatabaseIfNotExist=true&serverTimezone=UTC
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
@@ -110,7 +109,7 @@ services:
     ports:
       - "8085:8085"
     environment:
-      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx160m"
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx160m -Dspring.datasource.hikari.maximum-pool-size=4 -Dspring.datasource.hikari.minimum-idle=1"
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/carrito_db?createDatabaseIfNotExist=true&serverTimezone=UTC
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
@@ -129,7 +128,7 @@ services:
     ports:
       - "8086:8086"
     environment:
-      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx160m"
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx160m -Dspring.datasource.hikari.maximum-pool-size=4 -Dspring.datasource.hikari.minimum-idle=1"
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/torneo_db?createDatabaseIfNotExist=true&serverTimezone=UTC
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
@@ -148,7 +147,7 @@ services:
     ports:
       - "8087:8087"
     environment:
-      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx160m"
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx160m -Dspring.datasource.hikari.maximum-pool-size=4 -Dspring.datasource.hikari.minimum-idle=1"
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/pagos_db?createDatabaseIfNotExist=true&serverTimezone=UTC
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
