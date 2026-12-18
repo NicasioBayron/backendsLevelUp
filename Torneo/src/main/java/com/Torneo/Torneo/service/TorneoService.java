@@ -54,6 +54,21 @@ public class TorneoService {
     }
 
     @Transactional
+    public Torneo actualizarTorneo(Long id, TorneoDTO.CrearTorneoRequest req) {
+        Torneo torneo = torneoRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Torneo no encontrado"));
+        torneo.setTitulo(req.getTitle());
+        torneo.setJuego(req.getGame());
+        torneo.setDescripcion(req.getDescription() != null ? req.getDescription() : "");
+        torneo.setModalidad(req.getMode() != null ? req.getMode() : torneo.getModalidad());
+        torneo.setPremio(req.getPrize() != null ? req.getPrize() : "Premio sorpresa");
+        torneo.setImagen(req.getImage() != null ? req.getImage() : torneo.getImagen());
+        torneo.setFecha(req.getDate());
+        torneo.setMaxParticipantes(req.getMaxParticipants());
+        return torneoRepository.save(torneo);
+    }
+
+    @Transactional
     public InscripcionTorneo inscribirJugador(Long torneoId, TorneoDTO.InscribirJugadorRequest req) {
         Torneo torneo = torneoRepository.findById(torneoId)
                 .orElseThrow(() -> new IllegalArgumentException("Torneo no encontrado"));
@@ -164,6 +179,19 @@ public class TorneoService {
             throw new IllegalArgumentException("Torneo no encontrado");
         }
         torneoRepository.deleteById(torneoId);
+    }
+
+    @Transactional
+    public void reiniciarTorneo(Long torneoId) {
+        Torneo torneo = torneoRepository.findById(torneoId)
+                .orElseThrow(() -> new IllegalArgumentException("Torneo no encontrado"));
+        partidaTorneoRepository.deleteByTorneoId(torneoId);
+        partidaTorneoRepository.flush();
+        if ("ELIMINACION".equalsIgnoreCase(torneo.getModalidad())) {
+            actualizarFixtureConParticipantes(torneo);
+        } else {
+            actualizarLiguilla(torneo);
+        }
     }
 
     public List<InscripcionTorneo> listarParticipantes(Long torneoId) {

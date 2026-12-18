@@ -30,7 +30,7 @@ public class MensajeContacto {
     @Column(nullable = false, length = 150)
     private String asunto;
 
-    @Column(nullable = false, length = 1000)
+    @Column(nullable = false, columnDefinition = "LONGTEXT")
     private String mensaje;
 
     @Column(nullable = false, length = 30)

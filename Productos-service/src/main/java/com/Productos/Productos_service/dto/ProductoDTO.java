@@ -5,6 +5,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.DecimalMax;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -31,6 +32,7 @@ public class ProductoDTO {
         @Max(value = 100, message = "El stock no puede superar 100")
         private Integer stock;
 
+        @DecimalMax(value = "90.0", message = "El descuento no puede superar 90%")
         private BigDecimal descuento;
         private String tipo;
         private Integer activo;

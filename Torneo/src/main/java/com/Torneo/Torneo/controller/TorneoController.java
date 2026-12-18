@@ -43,11 +43,32 @@ public class TorneoController {
         }
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<?> actualizarTorneo(
+            @PathVariable Long id,
+            @Valid @RequestBody TorneoDTO.CrearTorneoRequest req) {
+        try {
+            return ResponseEntity.ok(torneoService.actualizarTorneo(id, req));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<?> eliminarTorneo(@PathVariable Long id) {
         try {
             torneoService.eliminarTorneo(id);
             return ResponseEntity.noContent().build();
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    @PostMapping("/{id}/reiniciar")
+    public ResponseEntity<?> reiniciarTorneo(@PathVariable Long id) {
+        try {
+            torneoService.reiniciarTorneo(id);
+            return ResponseEntity.ok(Map.of("mensaje", "Torneo reiniciado desde la primera ronda"));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }

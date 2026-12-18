@@ -45,3 +45,6 @@ CREATE TABLE publicaciones (
     publicado INT NOT NULL DEFAULT 0 CHECK (publicado IN (0, 1)),
     fecha_publicacion DATETIME
 );
+
+--changeset Bayron:comunidad-5
+ALTER TABLE mensajes_contacto MODIFY mensaje LONGTEXT NOT NULL;

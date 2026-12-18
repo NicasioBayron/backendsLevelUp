@@ -23,6 +23,7 @@ public class TorneoDTO {
 
         private String mode; // 'LIGUILLA' o 'ELIMINACION'
 
+        @NotBlank(message = "El premio es obligatorio")
         private String prize;
 
         private String image;

@@ -39,7 +39,7 @@ public class Torneo {
     @Builder.Default
     private String premio = "Premio sorpresa";
 
-    @Column(nullable = false, length = 250)
+    @Column(nullable = false, columnDefinition = "LONGTEXT")
     @Builder.Default
     private String imagen = "valorant.png";
 
