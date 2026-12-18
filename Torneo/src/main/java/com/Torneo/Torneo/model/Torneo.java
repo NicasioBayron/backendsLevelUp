@@ -49,6 +49,10 @@ public class Torneo {
     @Column(name = "max_participantes", nullable = false)
     private Integer maxParticipantes;
 
+    @Column(name = "numero_jornadas", nullable = false)
+    @Builder.Default
+    private Integer numeroJornadas = 1;
+
     @Column(nullable = false, length = 50)
     @Builder.Default
     private String estado = "Inscripciones abiertas";

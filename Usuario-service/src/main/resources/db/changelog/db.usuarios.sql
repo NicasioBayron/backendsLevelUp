@@ -11,7 +11,7 @@ CREATE TABLE usuarios (
     comuna VARCHAR(100)
 );
 
---changeset Bayron:2 validCheckSum: ANY
+--changeset Bayron:2
 INSERT INTO usuarios (nombre, correo, password, rol, telefono, direccion, comuna)
 VALUES ('Eileen Salsas', 'eileensalas890@gmail.com', 'Nose1234', 'ADMIN', NULL, NULL, NULL),
 ('Admin Demo', 'admin@levelup.test', 'admin123', 'ADMIN', NULL, NULL, NULL);
@@ -39,3 +39,8 @@ VALUES
 ('Sebastian Molina', 'sebastian.molina@levelup.test', 'cliente123', 'CLIENTE', '56911111118', 'Calle El Alba 918', 'Vitacura'),
 ('Tamara Castillo', 'tamara.castillo@levelup.test', 'cliente123', 'CLIENTE', '56911111119', 'Pasaje Sur 119', 'Pudahuel'),
 ('Victor Espinoza', 'victor.espinoza@levelup.test', 'cliente123', 'CLIENTE', '56911111120', 'Av. Los Leones 220', 'Huechuraba');
+
+--changeset Bayron:4
+UPDATE usuarios
+SET password = 'admin1234'
+WHERE correo = 'admin@levelup.test';

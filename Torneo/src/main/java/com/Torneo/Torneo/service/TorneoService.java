@@ -7,6 +7,8 @@ import com.Torneo.Torneo.model.Torneo;
 import com.Torneo.Torneo.repository.InscripcionTorneoRepository;
 import com.Torneo.Torneo.repository.PartidaTorneoRepository;
 import com.Torneo.Torneo.repository.TorneoRepository;
+import com.Torneo.Torneo.repository.ClasificacionTorneoRepository;
+import com.Torneo.Torneo.model.ClasificacionTorneo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,6 +29,8 @@ public class TorneoService {
     @Autowired
     private PartidaTorneoRepository partidaTorneoRepository;
 
+    @Autowired private ClasificacionTorneoRepository clasificacionRepository;
+
     public List<Torneo> listarTodos() {
         return torneoRepository.findAllByOrderByFechaAsc();
     }
@@ -46,6 +50,7 @@ public class TorneoService {
                 .imagen(req.getImage() != null ? req.getImage() : "valorant.png")
                 .fecha(req.getDate())
                 .maxParticipantes(req.getMaxParticipants())
+                .numeroJornadas(req.getJornadas())
                 .estado("Inscripciones abiertas")
                 .fechaCreacion(LocalDateTime.now())
                 .build();
@@ -65,6 +70,7 @@ public class TorneoService {
         torneo.setImagen(req.getImage() != null ? req.getImage() : torneo.getImagen());
         torneo.setFecha(req.getDate());
         torneo.setMaxParticipantes(req.getMaxParticipants());
+        torneo.setNumeroJornadas(req.getJornadas());
         return torneoRepository.save(torneo);
     }
 
@@ -149,7 +155,8 @@ public class TorneoService {
                         (uno.equals(p.getJugadorUno()) && dos.equals(p.getJugadorDos())) ||
                         (uno.equals(p.getJugadorDos()) && dos.equals(p.getJugadorUno())));
                 if (!existe) {
-                    partidas.add(PartidaTorneo.builder().torneo(torneo).ronda("Jornada única")
+                    int jornada = ((orden - 1) % Math.max(1, torneo.getNumeroJornadas())) + 1;
+                    partidas.add(PartidaTorneo.builder().torneo(torneo).ronda("Jornada " + jornada)
                             .jugadorUno(uno).jugadorDos(dos).orden(orden++)
                             .estado("PENDIENTE").build());
                 }
@@ -187,6 +194,8 @@ public class TorneoService {
                 .orElseThrow(() -> new IllegalArgumentException("Torneo no encontrado"));
         partidaTorneoRepository.deleteByTorneoId(torneoId);
         partidaTorneoRepository.flush();
+        clasificacionRepository.deleteByTorneoId(torneoId);
+        clasificacionRepository.flush();
         if ("ELIMINACION".equalsIgnoreCase(torneo.getModalidad())) {
             actualizarFixtureConParticipantes(torneo);
         } else {
@@ -208,6 +217,21 @@ public class TorneoService {
             actualizarLiguilla(torneo);
         }
         return partidaTorneoRepository.findByTorneoIdOrderByOrdenAsc(torneoId);
+    }
+
+    public List<ClasificacionTorneo> listarClasificacion(Long torneoId) {
+        return clasificacionRepository.findByTorneoIdOrderByPuestoAsc(torneoId);
+    }
+
+    @Transactional
+    public List<ClasificacionTorneo> guardarClasificacion(Long torneoId, List<TorneoDTO.ClasificacionRequest> requests) {
+        Torneo torneo = torneoRepository.findById(torneoId).orElseThrow(() -> new IllegalArgumentException("Torneo no encontrado"));
+        if (!"MARIO KART".equalsIgnoreCase(torneo.getJuego())) throw new IllegalArgumentException("La clasificación por puestos solo aplica a Mario Kart.");
+        if (requests.size() != inscripcionTorneoRepository.findByTorneoId(torneoId).size()) throw new IllegalArgumentException("Debe asignar puesto a todos los participantes.");
+        if (requests.stream().map(TorneoDTO.ClasificacionRequest::getPuesto).distinct().count() != requests.size()) throw new IllegalArgumentException("No se puede repetir un puesto.");
+        clasificacionRepository.deleteByTorneoId(torneoId); clasificacionRepository.flush();
+        List<ClasificacionTorneo> rows = requests.stream().map(req -> ClasificacionTorneo.builder().torneo(torneo).usuarioId(req.getUsuarioId()).nombreJugador(req.getNombreJugador()).puesto(req.getPuesto()).puntos(req.getPuesto() <= 5 ? 6 - req.getPuesto() : 0).build()).toList();
+        return clasificacionRepository.saveAll(rows);
     }
 
     @Transactional

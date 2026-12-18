@@ -77,3 +77,17 @@ INSERT IGNORE INTO inscripciones_torneo (torneo_id, usuario_id, nombre_jugador, 
 
 --changeset Bayron:7
 ALTER TABLE torneos MODIFY imagen LONGTEXT NOT NULL;
+
+--changeset Bayron:8
+CREATE TABLE clasificaciones_torneo (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    torneo_id BIGINT NOT NULL,
+    usuario_id BIGINT,
+    nombre_jugador VARCHAR(100) NOT NULL,
+    puesto INT NOT NULL CHECK (puesto > 0),
+    puntos INT NOT NULL DEFAULT 0,
+    FOREIGN KEY (torneo_id) REFERENCES torneos(id) ON DELETE CASCADE,
+    UNIQUE KEY uk_clasificacion_puesto (torneo_id, puesto)
+);
+--changeset Bayron:9
+ALTER TABLE torneos ADD COLUMN numero_jornadas INT NOT NULL DEFAULT 1;

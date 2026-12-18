@@ -35,6 +35,11 @@ public class TorneoDTO {
         @Min(value = 2, message = "Debe permitir al menos 2 participantes")
         @Max(value = 32, message = "No puede permitir más de 32 participantes")
         private Integer maxParticipants;
+
+        @NotNull(message = "El número de jornadas es obligatorio")
+        @Min(value = 1, message = "Debe existir al menos una jornada")
+        @Max(value = 32, message = "No puede haber más de 32 jornadas")
+        private Integer jornadas;
     }
 
     @Data
@@ -55,5 +60,12 @@ public class TorneoDTO {
         private Integer puntajeDos;
         private String ganador;
         private String estado;
+    }
+
+    @Data
+    public static class ClasificacionRequest {
+        private Long usuarioId;
+        @NotBlank(message = "El jugador es obligatorio") private String nombreJugador;
+        @NotNull @Min(1) private Integer puesto;
     }
 }

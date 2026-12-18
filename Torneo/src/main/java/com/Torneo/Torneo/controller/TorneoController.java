@@ -4,12 +4,19 @@ import com.Torneo.Torneo.dto.TorneoDTO;
 import com.Torneo.Torneo.model.InscripcionTorneo;
 import com.Torneo.Torneo.model.PartidaTorneo;
 import com.Torneo.Torneo.model.Torneo;
+import com.Torneo.Torneo.model.ClasificacionTorneo;
 import com.Torneo.Torneo.service.TorneoService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.beans.factory.annotation.Value;
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
+import javax.crypto.SecretKey;
+import java.nio.charset.StandardCharsets;
 
 import java.util.List;
 import java.util.Map;
@@ -20,6 +27,9 @@ public class TorneoController {
 
     @Autowired
     private TorneoService torneoService;
+
+    @Value("${jwt.secret:levelup_secret_key_para_firmar_jwt_tokens_de_usuario_seguros_2026!}")
+    private String jwtSecret;
 
     @GetMapping
     public ResponseEntity<List<Torneo>> listarTodos() {
@@ -106,15 +116,40 @@ public class TorneoController {
         return ResponseEntity.ok(torneoService.listarPartidas(id));
     }
 
+    @GetMapping("/{id}/clasificacion")
+    public ResponseEntity<List<ClasificacionTorneo>> listarClasificacion(@PathVariable Long id) { return ResponseEntity.ok(torneoService.listarClasificacion(id)); }
+
+    @PutMapping("/{id}/clasificacion")
+    public ResponseEntity<?> guardarClasificacion(@PathVariable Long id, @Valid @RequestBody List<TorneoDTO.ClasificacionRequest> req, @RequestHeader(value = "Authorization", required = false) String authorization) {
+        try { if (!esAdmin(authorization)) return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", "Solo un administrador puede modificar la clasificación.")); return ResponseEntity.ok(torneoService.guardarClasificacion(id, req)); }
+        catch (IllegalArgumentException e) { return ResponseEntity.badRequest().body(Map.of("error", e.getMessage())); }
+    }
+
     @PatchMapping("/partidas/{partidaId}")
     public ResponseEntity<?> actualizarPartida(
             @PathVariable Long partidaId,
-            @RequestBody TorneoDTO.ActualizarPartidaRequest req) {
+            @RequestBody TorneoDTO.ActualizarPartidaRequest req,
+            @RequestHeader(value = "Authorization", required = false) String authorization) {
         try {
+            if (!esAdmin(authorization)) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", "Solo un administrador puede modificar los enfrentamientos."));
+            }
             PartidaTorneo partida = torneoService.actualizarPartida(partidaId, req);
             return ResponseEntity.ok(partida);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    private boolean esAdmin(String authorization) {
+        try {
+            if (authorization == null || !authorization.startsWith("Bearer ")) return false;
+            SecretKey key = Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
+            Claims claims = Jwts.parser().verifyWith(key).build()
+                    .parseSignedClaims(authorization.substring(7)).getPayload();
+            return "ADMIN".equalsIgnoreCase(String.valueOf(claims.get("rol")));
+        } catch (Exception ignored) {
+            return false;
         }
     }
 }
